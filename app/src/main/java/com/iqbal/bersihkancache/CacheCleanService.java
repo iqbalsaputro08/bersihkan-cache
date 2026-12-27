@@ -16,6 +16,8 @@ public class CacheCleanService extends AccessibilityService {
     public static boolean isCleaning = false;
     public static List<String> packageQueue;
     public static int currentIndex = 0;
+    public static int successCount = 0;
+    public static int failCount = 0;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean clickedStorage = false;
@@ -37,6 +39,8 @@ public class CacheCleanService extends AccessibilityService {
     public static void startCleaning(List<String> packages) {
         packageQueue = packages;
         currentIndex = 0;
+        successCount = 0;
+        failCount = 0;
         isCleaning = true;
         if (instance != null) {
             instance.openNextApp();
@@ -87,8 +91,9 @@ public class CacheCleanService extends AccessibilityService {
 
     private void processCurrentScreen() {
         attempts++;
-        // Jika lebih dari 8 kali cek (4 detik) tetap macet, lewati ke aplikasi berikutnya
+        // Jika lebih dari 8 kali cek (4 detik) tetap macet, catat gagal dan lewati
         if (attempts > 8) {
+            failCount++;
             goToNextApp();
             return;
         }
@@ -97,13 +102,11 @@ public class CacheCleanService extends AccessibilityService {
         if (rootNode == null) return;
 
         if (!clickedStorage) {
-            // Coba klik menu Penyimpanan / Storage
             if (findAndClick(rootNode, "Penyimpanan") || findAndClick(rootNode, "Storage")) {
                 clickedStorage = true;
                 attempts = 0;
             }
         } else {
-            // Coba klik tombol Hapus tembolok / Hapus cache dengan variasi teks EMUI Huawei
             boolean clickedClear =
                     findAndClick(rootNode, "Hapus tembolok") ||
                     findAndClick(rootNode, "Hapus memori cache") ||
@@ -112,9 +115,11 @@ public class CacheCleanService extends AccessibilityService {
                     findAndClick(rootNode, "Clear cache");
 
             if (clickedClear) {
+                successCount++;
                 goToNextApp();
             } else if (attempts >= 3 && (hasText(rootNode, "Hapus data") || hasText(rootNode, "Clear data") || hasText(rootNode, "Hapus penyimpanan"))) {
-                // Tombol hapus cache ada di layar tapi nonaktif (0 B), langsung lanjut
+                // Tombol hapus cache ada tapi nonaktif (0 B / sudah bersih)
+                successCount++;
                 goToNextApp();
             }
         }
@@ -130,11 +135,9 @@ public class CacheCleanService extends AccessibilityService {
         List<AccessibilityNodeInfo> nodes = root.findAccessibilityNodeInfosByText(text);
         if (nodes != null) {
             for (AccessibilityNodeInfo node : nodes) {
-                // Cek apakah tombolnya sendiri bisa diklik dan aktif (enabled)
                 if (node.isClickable() && node.isEnabled()) {
                     return node.performAction(AccessibilityNodeInfo.ACTION_CLICK);
                 }
-                // Jika teks di dalam wadah/baris, cari parent yang bisa diklik
                 AccessibilityNodeInfo parent = node.getParent();
                 while (parent != null) {
                     if (parent.isClickable() && parent.isEnabled()) {
