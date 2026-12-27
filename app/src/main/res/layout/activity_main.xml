@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:gravity="center">
+
+    <TextView
+        android:id="@+id/tvStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Siap membersihkan cache"
+        android:textSize="18sp"
+        android:gravity="center"
+        android:layout_marginBottom="32dp" />
+
+    <Button
+        android:id="@+id/btnAccessibility"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="1. Buka Pengaturan Aksesibilitas"
+        android:layout_marginBottom="16dp" />
+
+    <Button
+        android:id="@+id/btnStartClean"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="2. Mulai Bersihkan Cache" />
+
+</LinearLayout>
